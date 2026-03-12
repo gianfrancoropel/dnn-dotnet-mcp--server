@@ -58,6 +58,19 @@ namespace DnnApiServer.Services
             }
         }
 
+        public Connect.DNN.Powershell.Core.Models.PortalTemplateInfo[] ListPortalTemplates()
+        {
+            try
+            {
+                var site = GetSite();
+                return PortalCommands.ListPortalTemplates(site);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error listing portal templates: {ex.Message}");
+            }
+        }
+
         public Connect.DNN.Powershell.Core.Models.Portal ClearLog(int portalId = -1)
         {
             try
