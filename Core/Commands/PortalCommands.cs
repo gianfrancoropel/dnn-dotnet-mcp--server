@@ -41,6 +41,24 @@ namespace Connect.DNN.Powershell.Core.Commands
             catch { return ""; }
         }
 
+        public static PortalTemplateInfo[] ListPortalTemplates(Data.Site site)
+        {
+            var response = DnnPromptController.ProcessPersonaBarApi(site, 5, "Sites/GetPortalTemplates", "GET", null);
+            if (response.Status == ServerResponseStatus.Error)
+                throw new Exception("Failed to retrieve portal templates from DNN.");
+            var json = JObject.Parse(response.Contents);
+            var defaultTemplate = json["Results"]?["DefaultTemplate"]?.ToString() ?? "";
+            var templates = json["Results"]?["Templates"] as JArray;
+            if (templates == null || templates.Count == 0)
+                return System.Array.Empty<PortalTemplateInfo>();
+            return templates.Select(t => new PortalTemplateInfo
+            {
+                Name = t["Name"]?.ToString() ?? "",
+                Value = t["Value"]?.ToString() ?? "",
+                IsDefault = (t["Value"]?.ToString() ?? "").StartsWith(defaultTemplate, System.StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(defaultTemplate)
+            }).ToArray();
+        }
+
         public static string NewPortal(Data.Site site, string siteName, string siteAlias, string siteTemplate,
             string adminUsername, string adminEmail, string adminPassword, string adminFirstName, string adminLastName,
             string description, bool isChildSite)
