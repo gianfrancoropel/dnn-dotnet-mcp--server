@@ -184,6 +184,80 @@ namespace Connect.DNN.Powershell.Framework
             }
         }
 
+        public static ServerResponse ProcessPersonaBarApi(Site site, int retry, string apiPath, string httpMethod, string payload)
+        {
+            var res = new ServerResponse();
+            if (retry == 0)
+            {
+                res.Status = ServerResponseStatus.Error;
+                res.Contents = "Max retries exceeded (authentication kept failing).";
+                return res;
+            }
+            var token = Newtonsoft.Json.JsonConvert.DeserializeObject<JwtToken>(site.Token.Decrypt());
+            var url = string.Format("{0}/API/PersonaBar/{1}", site.Url, apiPath);
+            var request = WebRequest.Create(url);
+            request.ContentType = "application/json; charset=utf-8";
+            request.Method = httpMethod;
+            request.Headers.Add("Authorization", "Bearer " + token.accessToken);
+            if (httpMethod == WebRequestMethods.Http.Post)
+            {
+                using (var streamWriter = new StreamWriter(request.GetRequestStream()))
+                {
+                    streamWriter.Write(payload);
+                    streamWriter.Flush();
+                    streamWriter.Close();
+                }
+            }
+            try
+            {
+                var response = (HttpWebResponse)request.GetResponse();
+                using (var sr = new StreamReader(response.GetResponseStream()))
+                {
+                    res.Contents = sr.ReadToEnd();
+                }
+                return res;
+            }
+            catch (WebException ex)
+            {
+                switch (((HttpWebResponse)ex.Response).StatusCode)
+                {
+                    case HttpStatusCode.Unauthorized:
+                        var renew = RenewToken(site);
+                        if (renew.Status != ServerResponseStatus.Success)
+                        {
+                            res.Status = renew.Status;
+                            return res;
+                        }
+                        site.Token = renew.Contents.Encrypt();
+                        var sites = SiteList.Instance();
+                        var listKey = "";
+                        foreach (var s in sites.Sites)
+                        {
+                            if (s.Value.Url == site.Url)
+                            {
+                                listKey = s.Key;
+                            }
+                        }
+                        if (!string.IsNullOrEmpty(listKey))
+                        {
+                            sites.SetSite(listKey, site.Url, renew.Contents);
+                        }
+                        return ProcessPersonaBarApi(site, retry - 1, apiPath, httpMethod, payload);
+                    default:
+                        res.Status = ServerResponseStatus.Error;
+                        try
+                        {
+                            using (var sr = new StreamReader(ex.Response.GetResponseStream()))
+                            {
+                                res.Contents = sr.ReadToEnd();
+                            }
+                        }
+                        catch { }
+                        return res;
+                }
+            }
+        }
+
         public static ServerResponse ProcessApi(Site site, int retry, int tabId, int moduleId, string moduleName, string controller, string action, string httpMethod, string payload)
         {
             var res = new ServerResponse();

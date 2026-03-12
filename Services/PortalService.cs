@@ -41,6 +41,23 @@ namespace DnnApiServer.Services
             }
         }
 
+        public string NewPortal(string siteName, string siteAlias, string siteTemplate,
+            string adminUsername, string adminEmail, string adminPassword,
+            string adminFirstName, string adminLastName, string description, bool isChildSite)
+        {
+            try
+            {
+                var site = GetSite();
+                return PortalCommands.NewPortal(site, siteName, siteAlias, siteTemplate,
+                    adminUsername, adminEmail, adminPassword, adminFirstName, adminLastName,
+                    description, isChildSite);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error creating portal: {ex.Message}");
+            }
+        }
+
         public Connect.DNN.Powershell.Core.Models.Portal ClearLog(int portalId = -1)
         {
             try

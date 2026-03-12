@@ -43,6 +43,35 @@ namespace DnnApiServer.Tools
         }
 
         [McpServerTool]
+        [Description("Create a new portal (site) in DNN")]
+        public static string NewPortal(
+            PortalService portalService,
+            [Description("Site name")] string siteName,
+            [Description("Site alias (e.g. mysite.example.com)")] string siteAlias,
+            [Description("Admin username for the new portal")] string adminUsername,
+            [Description("Admin email for the new portal")] string adminEmail,
+            [Description("Admin password for the new portal")] string adminPassword,
+            [Description("Site template in DNN format: 'TemplateName.template|culture|/', e.g. 'Default Website.template|en-US|/'. Leave empty to use the DNN default template.")] string siteTemplate = "",
+            [Description("Admin first name")] string adminFirstName = "Admin",
+            [Description("Admin last name")] string adminLastName = "User",
+            [Description("Site description")] string description = "",
+            [Description("Whether this is a child site (true) or a separate site with its own domain (false)")] bool isChildSite = false)
+        {
+            try
+            {
+                portalService.InitializePortal();
+                var data = portalService.NewPortal(siteName, siteAlias, siteTemplate,
+                    adminUsername, adminEmail, adminPassword, adminFirstName, adminLastName,
+                    description, isChildSite);
+                return data ?? "Portal created successfully";
+            }
+            catch (Exception ex)
+            {
+                return $"Error: {ex.Message}";
+            }
+        }
+
+        [McpServerTool]
         [Description("Clear portal logs")]
         public static string ClearPortalLog(
             PortalService portalService,
