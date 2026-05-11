@@ -5,8 +5,9 @@
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:github.com)",
       "Bash(dotnet build:*)",
-      "Bash(DNN_API_URL=\"http://dnndev.me\" DNN_USERNAME=\"dnnhost\" DNN_PASSWORD='ToninasLas4!' dotnet run:*)",
-      "Bash(taskkill:*)"
+      "Bash(DNN_API_URL=\"http://dnndev.me\" DNN_USERNAME=\"dnnhost\" DNN_PASSWORD='PASSWORD123' dotnet run:*)",
+      "Bash(taskkill:*)",
+      "WebFetch(domain:docs.dnncommunity.org)"
     ]
   }
 }

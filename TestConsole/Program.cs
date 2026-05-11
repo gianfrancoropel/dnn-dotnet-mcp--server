@@ -190,6 +190,33 @@ catch (Exception ex)
     Console.WriteLine($"LIST ERROR: {ex.Message}");
 }
 
+// --- Step 5: Test Extensions/GetInstalledPackages ---
+Console.WriteLine($"\n--- Step 5: Test GetInstalledPackages (Module) ---");
+try
+{
+    var extUrl = $"{apiUrl}/API/PersonaBar/Extensions/GetInstalledPackages?packageType=Module";
+    Console.WriteLine($"GET {extUrl}");
+    var extResponse = DoRequest(extUrl, "GET", null, accessToken);
+    Console.WriteLine($"Status: {extResponse.StatusCode}");
+    try
+    {
+        var formatted = JToken.Parse(extResponse.Body).ToString(Formatting.Indented);
+        // Show first 2000 chars to avoid flooding console
+        if (formatted.Length > 2000)
+            Console.WriteLine($"Response (truncated):\n{formatted[..2000]}\n... ({formatted.Length} total chars)");
+        else
+            Console.WriteLine($"Response:\n{formatted}");
+    }
+    catch
+    {
+        Console.WriteLine($"Response (raw): {extResponse.Body}");
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"EXTENSIONS ERROR: {ex.Message}");
+}
+
 Console.WriteLine("\nDone. Press Enter to exit.");
 Console.ReadLine();
 

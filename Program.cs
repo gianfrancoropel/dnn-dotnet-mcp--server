@@ -53,6 +53,7 @@ builder.Services.AddSingleton<RoleService>();
 builder.Services.AddSingleton<UserService>();
 builder.Services.AddSingleton<HostService>();
 builder.Services.AddSingleton<OpenContentService>();
+builder.Services.AddSingleton<PersonaBarApiService>();
 
 // Build and run
 await builder.Build().RunAsync();

@@ -14,11 +14,11 @@ namespace DnnApiServer.Tools
         #region Module Tools
 
         [McpServerTool]
-        [Description("Add a module to a page")]
+        [Description("Add a module to a page. IMPORTANT: Before calling this tool, you MUST first call ListInstalledExtensions to get the list of available modules and let the user choose which one to add. The moduleName parameter must match a 'Name' value from that list.")]
         public static string AddModule(
             ModuleService moduleService,
             //[Description("Portal ID")] int portalId,
-            [Description("Module name")] string moduleName,
+            [Description("Module name (must match the 'Name' field from ListInstalledExtensions results)")] string moduleName,
             [Description("Page ID")] int pageId,
             [Description("Pane name")] string? paneName = null,
             [Description("Module title")] string? moduleTitle = null)
